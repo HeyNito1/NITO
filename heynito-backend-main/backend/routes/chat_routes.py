@@ -8,6 +8,7 @@ from backend.auth import get_current_user # logged in user ki userID fetch
 from backend.llm import get_model_response 
 from backend.llm import get_model_for_query
 from backend.database import SessionLocal
+from backend.llm import generate_conversation_title
 from backend.models import User, Conversation, Message , BugReport
 from backend.llm import calculate_cost
 
@@ -24,6 +25,7 @@ from collections import defaultdict
 from time import time
 
 from backend.agent import run_agent
+from backend.guardrails import check_prompt_safety
 
 request_tracker = defaultdict(list)
 RATE_LIMIT = 10
@@ -106,6 +108,7 @@ class ChatRequest(BaseModel):
 @router.post("/chat")
 def chat(request: ChatRequest, user_id: str = Depends(get_current_user)):
     check_rate_limit(user_id)
+    check_prompt_safety(request.message)
 
     # ---------------- PHASE 1: PRE-AI (FAST DB READ/WRITE ~ 5ms) ----------------
     with SessionLocal() as session:
@@ -122,7 +125,8 @@ def chat(request: ChatRequest, user_id: str = Depends(get_current_user)):
             conversation_id = conversation.id
         else:
             conversation_id = str(uuid4())
-            conversation = Conversation(id=conversation_id, user_id=user.id)
+            auto_title = generate_conversation_title(request.message)
+            conversation = Conversation(id=conversation_id, user_id=user.id, title=auto_title)
             session.add(conversation)
             session.commit()
 
@@ -159,11 +163,15 @@ def chat(request: ChatRequest, user_id: str = Depends(get_current_user)):
         input_tokens = result["input_tokens"]
         output_tokens = result["output_tokens"]
         selected_model = result["model"]
-    except Exception:
+    except Exception as e:
         logger.exception("AI service request failed")
+        error_detail = "AI service temporarily unavailable. Please try again."
+        err_msg = str(e)
+        if "Missing API key" in err_msg or "Missing credentials" in err_msg or "api_key" in err_msg.lower():
+            error_detail = "AI service error: Missing LLM API Key in .env. Please configure OPENROUTER_API_KEY or DEEPSEEK_API_KEY in .env."
         raise HTTPException(
             status_code=502,
-            detail="AI service temporarily unavailable. Please try again."
+            detail=error_detail
         )
 
     # ---------------- PHASE 3: POST-AI (FAST DB SAVE ~ 3ms) ----------------
@@ -201,31 +209,39 @@ def chat(request: ChatRequest, user_id: str = Depends(get_current_user)):
     }
 
 @router.post("/chat/stream")
-async def chat_stream(request: ChatRequest, user_id: str = Depends(get_current_user)):
+async def chat_stream(
+    request: Request,
+    chat_req: ChatRequest, 
+    user_id: str = Depends(get_current_user)
+):
     """
-    Real-time streaming response token-by-token
+    Real-time streaming with Client Disconnect / Abort support
     """
     check_rate_limit(user_id)
-
-    # Check token limits & plan
+    check_prompt_safety(chat_req.message)
+    # 1. Quota check
     with SessionLocal() as session:
         user = session.get(User, user_id)
-        if user is None:
-            raise HTTPException(status_code=401, detail="User not found")
+        if not user:
+            raise HTTPException(401, "User not found")
         check_and_enforce_token_limit(session, user)
-
-    # 1. Best model detect ya select karo
-    selected_model = get_model_for_query(request.message)
+    selected_model = get_model_for_query(chat_req.message)
     llm = get_chat_model(selected_model)
-    async def generate_tokens():
-        # LangChain ka astream live chunks yield karta hai
-        async for chunk in llm.astream(request.message):
-            if chunk.content:
-                # SSE format (Server-Sent Events) ya plain text chunk
-                yield f"data: {chunk.content}\n\n"
-                
-    return StreamingResponse(generate_tokens(), media_type="text/event-stream")
 
+    async def generate_tokens():
+        full_reply = []
+        try:
+            async for chunk in llm.astream(chat_req.message):
+                # Check karein agar user ne 'Stop' button daba diya ho
+                if await request.is_disconnected():
+                    logger.info("User cancelled/stopped generation midway.")
+                    break
+                if chunk.content:
+                    full_reply.append(chunk.content)
+                    yield f"data: {chunk.content}\n\n"
+        except Exception as e:
+            yield f"data: [ERROR: {str(e)}]\n\n"
+    return StreamingResponse(generate_tokens(), media_type="text/event-stream")
 
 
 @router.get("/usage")
@@ -267,6 +283,7 @@ def chat_with_agent( request: ChatRequest,  user_id: str = Depends(get_current_u
     ki PDF search karni hai, translate karna hai, ya normal reply dena hai.
     """
     check_rate_limit(user_id)
+    check_prompt_safety(request.message)
 
     # Check token limits & plan
     with SessionLocal() as session:
@@ -353,3 +370,54 @@ def get_my_bug_reports(user_id: str = Depends(get_current_user)):
             for r in reports
         ]
   
+class RegenerateRequest(BaseModel):
+    conversation_id: str
+    model: Optional[str] = None
+
+
+@router.post("/chat/regenerate")
+def regenerate_response(
+    req: RegenerateRequest,
+    user_id: str = Depends(get_current_user)
+):
+    """Last assistant reply ko delete karke dobara naya reply generate karta hai"""
+    check_rate_limit(user_id)
+    with SessionLocal() as session:
+        user = session.get(User, user_id)
+        if not user:
+            raise HTTPException(401, "User not found")
+        check_and_enforce_token_limit(session, user)
+        # 1. Fetch conversation messages
+        messages = session.scalars(
+            select(Message)
+            .where(Message.conversation_id == req.conversation_id)
+            .order_by(Message.id.asc())
+        ).all()
+        if not messages:
+            raise HTTPException(404, "No messages found in this conversation")
+        # 2. Agar last message assistant ka hai toh usko delete karein
+        if messages[-1].role == "assistant":
+            session.delete(messages[-1])
+            session.commit()
+            messages = messages[:-1]
+        # 3. History build karein
+        history = [{"role": m.role, "content": m.content} for m in messages]
+        last_user_prompt = messages[-1].content if messages else ""
+    # 4. Generate new AI response (Zero DB Lock)
+    selected_model = req.model or get_model_for_query(last_user_prompt)
+    result = get_model_response_with_usage(history, selected_model)
+    reply = result["reply"]
+    # 5. Save new assistant message
+    with SessionLocal() as session:
+        new_msg = Message(
+            conversation_id=req.conversation_id,
+            role="assistant",
+            content=reply
+        )
+        session.add(new_msg)
+        session.commit()
+    return {
+        "conversation_id": req.conversation_id,
+        "reply": reply,
+        "model": selected_model
+    }

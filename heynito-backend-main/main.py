@@ -1,6 +1,6 @@
 import os
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
 from backend.routes.chat_routes import router as chat_router
 from backend.routes.conversation_routes import router as conversation_router
@@ -23,7 +23,7 @@ app = FastAPI(
     version="1.0.0"
 )
 
-# cors config added so that browser doesnt block requests from netlify.
+# CORS config so browser doesn't block requests from frontend (Vite/Netlify)
 allowed_origins = [
     origin.strip()
     for origin in os.getenv(

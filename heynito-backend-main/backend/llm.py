@@ -8,6 +8,9 @@ from backend.config import (
     DEEPSEEK_API_KEY,
     SARVAM_API_KEY,
     MIMO_API_KEY,
+    OPENROUTER_API_KEY,
+    GROQ_API_KEY,
+    OPENAI_API_KEY,
 )
 
 # get_base_chat_model 
@@ -16,12 +19,44 @@ from backend.config import (
 # get_model_response_with_usage
 # get_model_for_query
 # calculate_cost
-# 
 
 logger = logging.getLogger(__name__)
 
+# Helper to ensure ChatOpenAI never crashes with Missing credentials
+def _resolve_api_key(model_name: str, key: str | None) -> str:
+    resolved = (
+        key or 
+        OPENROUTER_API_KEY or 
+        LLAMA_API_KEY or 
+        DEEPSEEK_API_KEY or 
+        GROQ_API_KEY or 
+        OPENAI_API_KEY
+    )
+    if not resolved:
+        raise ValueError(
+            f"Missing API key for '{model_name}'. Please set OPENROUTER_API_KEY, {model_name.upper()}_API_KEY, or LLAMA_API_KEY in your .env file."
+        )
+    return resolved
+
 # Aapke exactly 4 supported models
 SupportedModel = Literal["deepseek", "sarvam", "llama", "mimo"]
+
+# for auto generated title -- at the start of the conversation 
+def generate_conversation_title(first_message: str) -> str:
+    """User ke pehle message se smart 3-5 words ka title banata hai"""
+    try:
+        llm = get_base_chat_model("mimo")  # MiMo fast hai, turant title dega
+        prompt = (
+            "Summarize the following user prompt into a short, descriptive 3 to 5 words title. "
+            "Do NOT use quotes, punctuation, or words like 'Title:'. Return ONLY the title.\n\n"
+            f"User prompt: {first_message[:200]}"
+        )
+        response = llm.invoke(prompt)
+        title = response.content.strip().replace('"', '').replace("'", "")
+        return title[:50] if title else "New Chat"
+    except Exception:
+        return "New Chat"
+
 
 # returning the model instance so that invoke can be called on it 
 def get_base_chat_model(model_name: str) -> BaseChatModel:
@@ -33,9 +68,10 @@ def get_base_chat_model(model_name: str) -> BaseChatModel:
 
     # 1. DEEPSEEK (Coding & Problem Solving)
     if model_name == "deepseek":
+        api_key = _resolve_api_key("deepseek", DEEPSEEK_API_KEY)
         return ChatOpenAI(
             model="deepseek/deepseek-chat",
-            api_key=DEEPSEEK_API_KEY,
+            api_key=api_key,
             base_url="https://openrouter.ai/api/v1",
             temperature=0.6,
             timeout=30.0,
@@ -44,10 +80,13 @@ def get_base_chat_model(model_name: str) -> BaseChatModel:
 
     # 2. SARVAM (Indian Languages / Indic Tasks)
     elif model_name == "sarvam":
+        api_key = _resolve_api_key("sarvam", SARVAM_API_KEY)
+        # Agar sarvam specific endpoint hai toh use karega, fallback OpenRouter
+        base_url = "https://api.sarvam.ai/v1" if SARVAM_API_KEY else "https://openrouter.ai/api/v1"
         return ChatOpenAI(
-            model="sarvam-2b",  # ya Sarvam model slug (e.g. sarvam-m)
-            api_key=SARVAM_API_KEY,
-            base_url="https://api.sarvam.ai/v1",  # Agar OpenRouter pe hai toh https://openrouter.ai/api/v1 kar sakte hain
+            model="sarvam-2b",
+            api_key=api_key,
+            base_url=base_url,
             temperature=0.7,
             timeout=30.0,
             max_retries=2,
@@ -55,10 +94,13 @@ def get_base_chat_model(model_name: str) -> BaseChatModel:
 
     # 3. LLAMA (High Reliability & General Reasoning)
     elif model_name == "llama":
+        api_key = _resolve_api_key("llama", LLAMA_API_KEY)
+        # Agar user ke paas Groq key hai toh direct Groq par bhi ja sakta hai
+        base_url = "https://openrouter.ai/api/v1"
         return ChatOpenAI(
             model="meta-llama/llama-3.3-70b-instruct",
-            api_key=LLAMA_API_KEY,
-            base_url="https://openrouter.ai/api/v1", # url where to direct
+            api_key=api_key,
+            base_url=base_url,
             temperature=0.7, 
             timeout=30.0,
             max_retries=2,
@@ -66,9 +108,10 @@ def get_base_chat_model(model_name: str) -> BaseChatModel:
 
     # 4. XIAOMI MIMO (MiMo-V2.6-Flash: Fast responses & Quick tasks)
     elif model_name in ["mimo", "xiaomi", "mimo-flash"]:
+        api_key = _resolve_api_key("mimo", MIMO_API_KEY)
         return ChatOpenAI(
             model="xiaomi/mimo-v2.6-flash",
-            api_key=MIMO_API_KEY,
+            api_key=api_key,
             base_url="https://openrouter.ai/api/v1",
             temperature=0.7,
             timeout=30.0,
@@ -86,13 +129,20 @@ def get_chat_model(primary_model: str = "llama", enable_fallback: bool = True) -
     LangChain ka `.with_fallbacks()` use karta hai.
     Agar primary model fail hota hai, toh automatically Llama par fallback ho jayega.
     """
-    primary = get_base_chat_model(primary_model)
+    try:
+        primary = get_base_chat_model(primary_model)
+    except Exception as e:
+        logger.warning(f"Failed to load primary model '{primary_model}': {e}. Attempting fallback to llama.")
+        primary = get_base_chat_model("llama")
 
     if not enable_fallback or primary_model == "llama":
         return primary
 
-    fallback_model = get_base_chat_model("llama")
-    return primary.with_fallbacks([fallback_model])
+    try:
+        fallback_model = get_base_chat_model("llama")
+        return primary.with_fallbacks([fallback_model])
+    except Exception:
+        return primary
 
 
 def get_model_response(messages: list, model: str = "llama") -> str:

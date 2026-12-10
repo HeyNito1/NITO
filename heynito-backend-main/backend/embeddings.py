@@ -1,14 +1,4 @@
-# from sentence_transformers import SentenceTransformer
-
-# model = SentenceTransformer("all-MiniLM-L6-v2")
-
-# def generate_embeddings(chunks: list[str]):
-#     return model.encode(chunks)
-
-
-#  implemented lazy loading. start backend, backend ready, load modal when needed.
-
-
+# Implemented lazy loading: start backend fast, load embedding model only when needed.
 from functools import lru_cache
 
 

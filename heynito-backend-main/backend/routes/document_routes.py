@@ -1,4 +1,3 @@
-
 from fastapi import APIRouter, UploadFile, File, HTTPException
 from pypdf import PdfReader
 from io import BytesIO
@@ -8,7 +7,7 @@ from backend.rag import extract_structured_data_from_doc
 
 from backend.chunking import split_text_into_chunks
 from backend.embeddings import generate_embeddings
-from backend.vector_store import store_chunks
+from backend.vector_store import store_chunks, delete_user_document, list_user_documents
 from backend.rag import ask_from_documents_multi_query
 
 from pydantic import BaseModel, Field
@@ -18,51 +17,78 @@ from backend.auth import get_current_user
 
 router = APIRouter()
 
-# page wise made  -- chunks ke saath original page number stored
+# page wise made  -- chunks ke saath original page number stored (Supports PDF, TXT, MD)
 @router.post("/documents/upload")
-async def upload_document( file: UploadFile = File(...), user_id: str = Depends(get_current_user) ): 
-    if not file.filename.lower().endswith(".pdf"):
+async def upload_document(file: UploadFile = File(...), user_id: str = Depends(get_current_user)): 
+    ext = file.filename.lower().split(".")[-1] if "." in file.filename else ""
+    if ext not in ["pdf", "txt", "md"]:
         raise HTTPException(
             status_code=400,
-            detail="Only PDF files are allowed"
+            detail="Only PDF, TXT, and Markdown (.md) files are allowed"
         )
 
     try:
         content = await file.read()
-        reader = PdfReader(BytesIO(content))
 
-        pages = [
-            {"page": i + 1, "text": page.extract_text() or ""}
-            for i, page in enumerate(reader.pages)
-        ]
+        if ext == "pdf":
+            reader = PdfReader(BytesIO(content))
+            pages = [
+                {"page": i + 1, "text": page.extract_text() or ""}
+                for i, page in enumerate(reader.pages)
+            ]
+        else:
+            # Text / Markdown file
+            text_content = content.decode("utf-8", errors="ignore")
+            pages = [{"page": 1, "text": text_content}]
 
         if not any(page["text"].strip() for page in pages):
             raise HTTPException(
                 status_code=400,
-                detail="No extractable text found in PDF"
+                detail="No extractable text found in file"
             )
 
         chunks = split_text_into_chunks(pages)
-
         chunk_texts = [chunk["text"] for chunk in chunks]
         embeddings = generate_embeddings(chunk_texts)
 
-        store_chunks( chunks, embeddings, file.filename, user_id )
+        store_chunks(chunks, embeddings, file.filename, user_id)
 
         return {
             "filename": file.filename,
-            "pages": len(reader.pages),
+            "pages": len(pages),
             "chunks_count": len(chunks)
         }
 
     except HTTPException:
         raise
     except Exception:
-        logging.exception("PDF upload failed")
+        logging.exception("Document upload failed")
         raise HTTPException(
             status_code=400,
-            detail="Could not read PDF"
+            detail="Could not process document file"
         )
+
+
+@router.get("/documents")
+def get_user_documents(user_id: str = Depends(get_current_user)):
+    """User ke uploaded documents ki list with chunk count return karta hai"""
+    docs = list_user_documents(user_id=user_id)
+    return {"documents": docs, "total_count": len(docs)}
+
+
+@router.delete("/documents/{filename}")
+def delete_document(filename: str, user_id: str = Depends(get_current_user)):
+    """User ke document aur uske vector chunks ko ChromaDB se permanently delete karta hai"""
+    deleted_chunks = delete_user_document(filename=filename, user_id=user_id)
+    if deleted_chunks == 0:
+        raise HTTPException(status_code=404, detail="Document not found or already deleted")
+
+    return {
+        "status": "success",
+        "filename": filename,
+        "deleted_chunks": deleted_chunks,
+        "message": f"Successfully deleted {filename} and cleaned up {deleted_chunks} vector chunks."
+    }
 
 
 

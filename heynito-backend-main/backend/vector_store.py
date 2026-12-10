@@ -1,14 +1,9 @@
 import os
 import chromadb
 
-CHROMA_DB_PATH = os.getenv(
-    "CHROMA_DB_PATH",
-    "./chroma_db"
-)
+CHROMA_DB_PATH = os.getenv("CHROMA_DB_PATH", "./chroma_db")
 
-client = chromadb.PersistentClient(
-    path=CHROMA_DB_PATH
-)
+client = chromadb.PersistentClient(path=CHROMA_DB_PATH)
 collection = client.get_or_create_collection(
     name="heynito_documents"
 )
@@ -85,4 +80,47 @@ def search_chunks( query_embedding, user_id: str, n_results: int = 3, filename: 
             results["documents"][0],
             results["metadatas"][0]
         )
+    ]
+
+
+def delete_user_document(filename: str, user_id: str) -> int:
+    """ChromaDB se specific user ki file ke saare chunks delete karta hai"""
+    filters = {
+        "$and": [
+            {"user_id": user_id},
+            {"filename": filename}
+        ]
+    }
+    existing = collection.get(where=filters)
+    ids_to_delete = existing.get("ids", [])
+    if ids_to_delete:
+        collection.delete(ids=ids_to_delete)
+    return len(ids_to_delete)
+
+
+def list_user_documents(user_id: str) -> list[dict]:
+    """User ke ChromaDB me uploaded documents aur unke chunk/page count return karta hai"""
+    data = collection.get(where={"user_id": user_id}, include=["metadatas"])
+    metadatas = data.get("metadatas", [])
+
+    docs = {}
+    for meta in metadatas:
+        fn = meta.get("filename")
+        if fn not in docs:
+            docs[fn] = {
+                "filename": fn,
+                "chunks_count": 0,
+                "pages": set()
+            }
+        docs[fn]["chunks_count"] += 1
+        if "page" in meta:
+            docs[fn]["pages"].add(meta["page"])
+
+    return [
+        {
+            "filename": info["filename"],
+            "chunks_count": info["chunks_count"],
+            "pages_count": len(info["pages"])
+        }
+        for info in docs.values()
     ]

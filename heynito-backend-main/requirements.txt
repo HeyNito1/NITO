@@ -8,6 +8,7 @@ pwdlib[argon2]
 email-validator
 python-multipart
 pypdf
+reportlab
 chromadb
 sentence-transformers
 langchain-classic
@@ -16,3 +17,4 @@ langchain-text-splitters
 groq
 stripe
 razorpay
+
