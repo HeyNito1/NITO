@@ -9,16 +9,17 @@ export default function ResearchCard({
   title,
   description = shortCopy,
   large = false,
-  ratio = "1",
+  ratio = "1.05 / 1",
   imageHeight,
 }) {
   const dialog = useRef(null);
+
   return (
     <article style={{ minWidth: 0 }}>
       <button
         type="button"
         aria-label={`Read ${title}`}
-        onClick={() => dialog.current.showModal()}
+        onClick={() => dialog.current?.showModal()}
         style={{
           display: "block",
           width: "100%",
@@ -32,7 +33,7 @@ export default function ResearchCard({
         }}
       >
         <img
-          src={asset("cardimage")}
+          src={asset(image || "cardimage")}
           alt=""
           loading="lazy"
           style={{
@@ -41,30 +42,37 @@ export default function ResearchCard({
             height: imageHeight || "auto",
             aspectRatio: imageHeight ? undefined : ratio,
             objectFit: "cover",
-            borderRadius: 10,
-            border: "1px solid #9b9b9b",
+            objectPosition: "center",
+            borderRadius: 9,
+            border: "1px solid #888",
+            boxSizing: "border-box",
           }}
         />
+
         <h3
           style={{
-            margin: large ? "30px 0 12px" : "24px 0 14px",
+            margin: "18px 3px 10px",
             fontWeight: 400,
             fontSize: large ? 32 : 22,
-            lineHeight: 1.3,
+            lineHeight: 1.2,
           }}
         >
           {title}
         </h3>
       </button>
+
       <p
         style={{
           ...paragraphStyle,
+          margin: "0 3px",
           fontSize: large ? 22 : 14,
+          lineHeight: 1.4,
           textAlign: large ? "justify" : "left",
         }}
       >
         {description}
       </p>
+
       <dialog
         ref={dialog}
         aria-label={title}
@@ -81,13 +89,21 @@ export default function ResearchCard({
           fontFamily: font,
         }}
       >
-        <h2 style={{ ...headingStyle, fontSize: 28 }}>{title}</h2>
-        <p style={{ ...paragraphStyle, margin: "20px 0" }}>{description}</p>
-        <p style={{ ...paragraphStyle, marginBottom: 24 }}>
-          This design contains placeholder copy. Full research details have not
-          been supplied yet.
+        <h2 style={{ ...headingStyle, fontSize: 28 }}>
+          {title}
+        </h2>
+
+        <p style={{ ...paragraphStyle, margin: "20px 0" }}>
+          {description}
         </p>
-        <ResearchAction onClick={() => dialog.current.close()}>Close</ResearchAction>
+
+        <p style={{ ...paragraphStyle, marginBottom: 24 }}>
+          Full research details will be added here.
+        </p>
+
+        <ResearchAction onClick={() => dialog.current?.close()}>
+          Close
+        </ResearchAction>
       </dialog>
     </article>
   );

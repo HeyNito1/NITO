@@ -1,4 +1,7 @@
-export const asset = (name) => `/assets/research/${name}.svg`;
+export const asset = (name) =>
+  `/assets/research/${encodeURIComponent(name)}.svg`;
 
 export const contourImage = (index) =>
-  index % 2 === 0 ? "contour-light" : "contour-dark";
+  index % 2 === 0
+    ? "Screenshot 2026-10-15 70833 4"
+    : "dark";

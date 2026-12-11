@@ -16,7 +16,7 @@ const heroSettings = {
     minHeight: "clamp(650px, 48.6vw, 933px)",
   },
   programs: {
-    image: "programs-hero",
+    image: "Neon Orbital Energy Sphere 1",
     left: "15.99%",
     width: "67.97%",
     top: 75,

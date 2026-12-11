@@ -5,17 +5,17 @@ import { researchIndexPath } from "../mocks/researchData";
 export default function ResearchMosaic({ observatory = false }) {
   const items = [
     {
-      image: observatory ? "frontier-wave" : "research-wave",
+      image: observatory ? "frontier-wave" : "or",
       label: observatory ? "Our Models" : "Multi Agent Model",
       to: observatory ? "/discover/mighty" : researchIndexPath,
     },
     {
-      image: observatory ? "frontier-stream" : "research-stream",
+      image: observatory ? "frontier-stream" : "or2",
       label: observatory ? "Research Papers" : "Multi Agent Model",
       to: researchIndexPath,
     },
     {
-      image: observatory ? "frontier-earth" : "research-earth",
+      image: observatory ? "frontier-earth" : "or3",
       label: observatory ? "Recent Releases" : "Multi Agent Model",
       to: researchIndexPath,
     },

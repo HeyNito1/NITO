@@ -1,30 +1,51 @@
 export const researchIndexPath = "/discover/research-index";
-export const introduction =
-  "Exploring the frontiers of artificial intelligence, from advanced models and reasoning to autonomous agents and intelligent systems.";
-export const lorem =
-  "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Integer vitae justo sed nulla consequat tincidunt. Curabitur feugiat, sapien at posuere gravida, neque augue facilisis magna.";
+
+export const categories = [
+  "Community & Collaboration",
+  "Compute Scaling",
+  "Ethics & Safety",
+  "Exploration & Games",
+  "Generative Models",
+  "Language",
+  "Learning Paradigms",
+  "Multi-agent",
+  "Reasonings & Policy",
+  "Robotics",
+  "Simulated Environments",
+  "Software & Engineering",
+  "Transformers",
+];
+
 export const shortCopy =
   "Blah Blah Blah and also Blah Blah Blah Blah and also Blah Blah Blah Blah and also Blah Blah Blah Blah also Blah Blah Blah Blah.";
-export const longCopy = `${shortCopy}${shortCopy} ${shortCopy} lah Blah Blah Blah and also Blah Blah Blah Blah and also Blah Blah Blah Blah also Blah Blah Blah`;
+
+export const indexCards = Array.from({ length: 11 }, (_, index) => ({
+  id: `research-${index + 1}`,
+  image: "cardimage",
+  title: "Blah Blah Blah and also Blah",
+  description: shortCopy,
+  category: categories[index],
+}));
+
+export const introduction = "";
+export const longCopy = shortCopy;
+export const lorem = shortCopy;
+
 export const programNames = [
-  "Character Generation",
-  "Software Development",
-  "Marketing",
-  "Content Creation",
-  "Advertising Campaigns",
-  "Business Growth",
-  "Marketing",
-  "Content Creation",
-  "Character Generation",
-  "Software Development",
-  "Marketing",
-  "Content Creation",
+  "Banda 20",
+  "Banda 19",
+  "LOL",
+  "Research Program 04",
+  "Research Program 05",
+  "Research Program 06",
+  "Research Program 07",
+  "Research Program 08",
+  "Research Program 09",
+  "Research Program 10",
+  "Research Program 11",
+  "Research Program 12",
+  "Research Program 13",
+  "Research Program 14",
+  "Research Program 15",
+  "Research Program 16",
 ];
-export const indexCards = [1, 2, 3, 4, 3, 4, 1, 2, 1, 2, 3].map(
-  (image, index) => ({
-    id: `research-${index + 1}`,
-    image: `index-${image}`,
-    title: "text",
-    description: shortCopy,
-  }),
-);

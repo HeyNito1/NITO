@@ -1,21 +1,31 @@
+
 import { headingStyle, paragraphStyle } from "../researchStyles";
 import { lorem } from "../mocks/researchData";
 import { asset, contourImage } from "../services/researchAssets";
 import ResearchSection from "../components/ResearchSection";
+
+const profiles = ["Banda 20", "Banda 19", "LOL"];
 
 export default function ResearcherProfilesSection() {
   return (
     <ResearchSection gray style={{ minHeight: 1243 }}>
       <div
         style={{
-          display: "flex",
-          flexWrap: "wrap",
-          alignItems: "flex-start",
-          gap: "clamp(32px, 4.5vw, 86px)",
+          display: "grid",
+          gridTemplateColumns: "minmax(220px, 0.8fr) minmax(0, 2fr)",
+          columnGap: "clamp(40px, 5vw, 96px)",
+          alignItems: "start",
         }}
       >
-        <div style={{ flex: "1 1 260px", maxWidth: 350 }}>
-          <h2 style={{ ...headingStyle, marginBottom: 36 }}>
+        {/* LEFT INTRODUCTION */}
+        <div style={{ minWidth: 0 }}>
+          <h2
+            style={{
+              ...headingStyle,
+              marginTop: 0,
+              marginBottom: 36,
+            }}
+          >
             Who do we
             <br />
             look for?
@@ -25,6 +35,7 @@ export default function ResearcherProfilesSection() {
             style={{
               ...paragraphStyle,
               fontSize: 22,
+              lineHeight: 1.4,
               textAlign: "justify",
             }}
           >
@@ -32,43 +43,48 @@ export default function ResearcherProfilesSection() {
           </p>
         </div>
 
+        {/* RIGHT PROFILE LIST */}
         <div
           style={{
-            flex: "3 1 520px",
             display: "grid",
-            gap: 48,
+            gridTemplateColumns: "1fr",
+            rowGap: 48,
+            minWidth: 0,
           }}
         >
-          {["Banda 20", "Banda 19", "LOL"].map((title, index) => (
+          {profiles.map((title, index) => (
             <article
               key={title}
               style={{
-                display: "flex",
-                flexWrap: "wrap",
-                gap: 54,
-                alignItems: "flex-start",
+                display: "grid",
+                gridTemplateColumns:
+                  "minmax(180px, 0.8fr) minmax(0, 1.2fr)",
+                columnGap: "clamp(28px, 3.5vw, 68px)",
+                alignItems: "start",
+                minWidth: 0,
               }}
             >
               <img
-                src={asset("cardimage")}
+                src={asset(contourImage(index))}
                 alt=""
                 loading="lazy"
                 style={{
-                  flex: "0 1 332px",
-                  width: 332,
-                  maxWidth: "100%",
-                  aspectRatio: "1",
+                  display: "block",
+                  width: "100%",
+                  aspectRatio: "1 / 1",
                   objectFit: "cover",
                   borderRadius: 10,
                   border: "1px solid #aaa",
+                  boxSizing: "border-box",
                 }}
               />
 
-              <div style={{ flex: "1.55 1 280px", minWidth: 0 }}>
+              <div style={{ minWidth: 0 }}>
                 <h3
                   style={{
                     fontSize: 32,
                     fontWeight: 400,
+                    lineHeight: 1.2,
                     margin: "0 0 18px",
                   }}
                 >
@@ -78,8 +94,10 @@ export default function ResearcherProfilesSection() {
                 <p
                   style={{
                     ...paragraphStyle,
-                    fontSize: 22,
+                    fontSize: 16,
+                    lineHeight: 1.4,
                     textAlign: "justify",
+                    margin: 0,
                   }}
                 >
                   {lorem}
@@ -88,7 +106,8 @@ export default function ResearcherProfilesSection() {
                 <p
                   style={{
                     ...paragraphStyle,
-                    fontSize: 22,
+                    fontSize: 16,
+                    lineHeight: 1.4,
                     textAlign: "justify",
                     marginTop: 28,
                   }}

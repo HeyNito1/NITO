@@ -6,8 +6,8 @@ export const pageStyle = {
   fontFamily: font,
 };
 export const contentStyle = {
-  width: "min(1340px, calc(100% - 48px))",
-  margin: "0 auto",
+  width: "min(var(--content-width), 70%)",
+  marginInline: "auto",
 };
 export const headingStyle = {
   margin: 0,

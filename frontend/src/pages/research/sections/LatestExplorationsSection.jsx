@@ -1,5 +1,8 @@
 import { contourImage } from "../services/researchAssets";
-import { lorem, researchIndexPath } from "../mocks/researchData";
+import {
+  shortCopy as lorem,
+  researchIndexPath,
+} from "../mocks/researchData";
 import ResearchAction from "../components/ResearchAction";
 import ResearchSection from "../components/ResearchSection";
 import ResearchSectionHeading from "../components/ResearchSectionHeading";
