@@ -1,5 +1,5 @@
 export const font = '"Google Sans Flex Settings", Manrope, Arial, sans-serif';
-export const muted = "#858585";
+export const muted = "var(--color-muted)";
 export const pageStyle = {
   background: "#000",
   color: "#fff",

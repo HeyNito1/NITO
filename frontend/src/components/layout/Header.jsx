@@ -1,3 +1,4 @@
+
 import { Link, useNavigate } from "react-router";
 import Container from "@/components/ui/Container";
 import Button from "@/components/ui/Button";
@@ -7,40 +8,73 @@ import { useNotice } from "@/context/NoticeContext";
 import { navigation } from "@/data/navigation";
 import { useNavigation } from "./useNavigation";
 import { useChatEntry } from "@/hooks/useChatEntry";
+import { settingsStore, useSettings } from "@/services/settingsStore";
+
 export default function Header() {
   const navigate = useNavigate();
   const enterChat = useChatEntry();
   const { active, mobileOpen, rootRef, openMenu, toggleMenu, toggleMobile, close } =
     useNavigation();
   const { notify } = useNotice();
+  const { data: settings } = useSettings();
+
+  const isLight =
+    settings.appearance.mode === "light" ||
+    (settings.appearance.mode === "system" &&
+      document.documentElement.dataset.theme === "light");
+
+  const toggleTheme = () => {
+    settingsStore.update("appearance", {
+      mode: isLight ? "dark" : "light",
+    });
+  };
+
   const selected = navigation.find((item) => item.id === active);
   const showPanel = Boolean(selected || mobileOpen);
+
   const menuButtons = navigation.map((item) => (
-  <button
-    key={item.id}
-    type="button"
-    className="nav-trigger"
-    aria-expanded={active === item.id}
-    aria-controls="navigation-panel"
-    onPointerEnter={(event) => {
-      if (
-        event.pointerType === "mouse" &&
-        window.matchMedia("(min-width: 1101px)").matches
-      ) {
-        openMenu(item.id, event.currentTarget);
-      }
-    }}
-    onClick={(event) => {
-      if (mobileOpen) {
-        toggleMenu(item.id, event.currentTarget);
-      } else {
-        openMenu(item.id, event.currentTarget);
-      }
-    }}
-  >
-    {item.label}
-  </button>
-));
+    <button
+      key={item.id}
+      type="button"
+      className="nav-trigger"
+      aria-expanded={active === item.id}
+      aria-controls="navigation-panel"
+      onPointerEnter={(event) => {
+        if (
+          event.pointerType === "mouse" &&
+          window.matchMedia("(min-width: 1101px)").matches
+        ) {
+          openMenu(item.id, event.currentTarget);
+        }
+      }}
+      onClick={(event) => {
+        if (mobileOpen) {
+          toggleMenu(item.id, event.currentTarget);
+        } else {
+          openMenu(item.id, event.currentTarget);
+        }
+      }}
+    >
+      {item.label}
+    </button>
+  ));
+
+  const themeToggle = (
+    <button
+      type="button"
+      className="theme-toggle"
+      role="switch"
+      aria-checked={isLight}
+      aria-label={`Switch to ${isLight ? "dark" : "light"} mode`}
+      title={`Switch to ${isLight ? "dark" : "light"} mode`}
+      onClick={toggleTheme}
+    >
+      <span className="theme-toggle-track">
+        <span className="theme-toggle-thumb" />
+      </span>
+    </button>
+  );
+
   const actions = (
     <>
       <Button
@@ -51,6 +85,7 @@ export default function Header() {
       >
         Sign Up
       </Button>
+
       <Button
         arrow
         onClick={() => {
@@ -61,26 +96,29 @@ export default function Header() {
       >
         Try NITO
       </Button>
+
+      {themeToggle}
     </>
   );
+
   return (
-      <header
-        className="site-header"
-        ref={rootRef}
-        onPointerLeave={(event) => {
-          if (
-            event.pointerType === "mouse" &&
-            window.matchMedia("(min-width: 1101px)").matches
-          ) {
-            close();
-          }
-        }}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) {
-            close();
-          }
-        }}
-      >
+    <header
+      className="site-header"
+      ref={rootRef}
+      onPointerLeave={(event) => {
+        if (
+          event.pointerType === "mouse" &&
+          window.matchMedia("(min-width: 1101px)").matches
+        ) {
+          close();
+        }
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) {
+          close();
+        }
+      }}
+    >
       <Container className="header-row">
         <Link
           className="brand-link"
@@ -88,14 +126,25 @@ export default function Header() {
           aria-label="NITO home"
           onClick={close}
         >
-          <Wordmark />
+          {isLight ? (
+            <img
+              src="/assets/nito-logo-light.svg"
+              alt="NITO"
+              className="header-light-logo"
+            />
+          ) : (
+            <Wordmark />
+          )}
         </Link>
+
         <nav className="desktop-nav" aria-label="Main navigation">
           {menuButtons}
         </nav>
+
         <div className="header-actions">{actions}</div>
+
         <IconButton
-          className="mobile-toggle" 
+          className="mobile-toggle"
           style={{
             padding: 0,
             alignItems: "center",
@@ -126,6 +175,7 @@ export default function Header() {
           </svg>
         </IconButton>
       </Container>
+
       <div
         id="navigation-panel"
         className={showPanel ? "mega-menu" : ""}
@@ -136,14 +186,17 @@ export default function Header() {
             <nav className="mobile-nav" aria-label="Mobile navigation">
               {menuButtons}
             </nav>
+
             <div className="mobile-actions">{actions}</div>
           </Container>
         )}
+
         {selected && (
           <Container className="mega-grid">
             {selected.groups.map((group) => (
               <section key={group.label} aria-label={group.label}>
                 <h2 className="menu-heading">{group.label}</h2>
+
                 <div className="menu-items">
                   {group.items.map((item) => (
                     <Link

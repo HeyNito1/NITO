@@ -1,6 +1,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { NoticeContext } from "@/context/NoticeContext";
+import { useSettings } from "@/services/settingsStore";
 
 const NOTICE_DURATION = {
   success: 3000,
@@ -12,6 +13,17 @@ const NOTICE_DURATION = {
 export default function AppProviders({ children }) {
   const [notice, setNotice] = useState(null);
   const [isPaused, setIsPaused] = useState(false);
+  const { data: settings } = useSettings();
+
+  useEffect(() => {
+    const appearance = settings.appearance;
+    const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+    const isLight =
+      appearance.mode === "light" ||
+      (appearance.mode === "system" && prefersLight);
+    document.documentElement.dataset.theme = isLight ? "light" : "dark";
+    document.documentElement.style.colorScheme = isLight ? "light" : "dark";
+  }, [settings.appearance.mode, settings.appearance.theme]);
 
   const notify = useCallback((message, type = "info") => {
     setIsPaused(false);

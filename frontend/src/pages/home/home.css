@@ -40,7 +40,7 @@
   border: 1px solid #ddd;
   border-radius: 22px;
   padding: 15px;
-  background: #000;
+  background: var(--color-control);
   text-align: left;
 }
 .prompt-row {
@@ -53,11 +53,11 @@
   min-width: 0;
   border: 0;
   background: none;
-  color: #fff;
+  color: var(--color-control-text);
   font-size: 22px;
 }
 .prompt-row input::placeholder {
-  color: #474747;
+  color: var(--color-control-placeholder);
 }
 .prompt-categories {
   display: flex;
@@ -125,7 +125,7 @@
   height: auto;
   aspect-ratio: 487/459;
   object-fit: cover;
-  border: 1px solid #aaa;
+  border: 1px solid var(--color-line);
   border-radius: 12px;
 }
 .capability-card h3 {
@@ -186,11 +186,11 @@
   width: 100%;
   aspect-ratio: 1.06;
   position: relative;
-  border: 1px solid #555;
+  border: 1px solid var(--color-line);
   border-radius: 10px;
   overflow: hidden;
   text-align: right;
-  background: #000;
+  background: var(--color-control);
 }
 .audience-card img {
   width: 100%;
@@ -244,7 +244,7 @@
   flex-direction: column-reverse;
   align-items: center;
   padding-inline: 32px;
-  border-right: 1px solid #555;
+  border-right: 1px solid var(--color-line);
 }
 .metrics > div:last-child {
   padding-right: 0;
@@ -258,7 +258,7 @@
 }
 .metrics dt {
   font-size: 14px;
-  color: #aaa;
+  color: var(--color-muted);
   margin-top: 8px;
 }
 .story-grid {
@@ -275,7 +275,7 @@
   height: auto;
   aspect-ratio: 420/394;
   object-fit: cover;
-  border: 1px solid #666;
+  border: 1px solid var(--color-line);
   border-radius: 10px;
 }
 .story-card figcaption {
@@ -290,14 +290,14 @@
 .prompt-status {
   text-align: left;
   margin-top: 16px;
-  color: #aaa;
+  color: var(--color-muted);
   font-size: 14px;
 }
 .prompt-result {
   padding: 22px;
-  border: 1px solid #444;
+  border: 1px solid var(--color-line);
   border-radius: 16px;
-  background: #0b0b0b;
+  background: var(--color-panel);
   line-height: 1.6;
 }
 .result-label {
@@ -320,8 +320,8 @@
   align-items: center;
   gap: 12px;
   padding: 5px 10px;
-  background: #191919;
-  border: 1px solid #555;
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
   border-radius: 8px;
   font-size: 12px;
 }
@@ -332,7 +332,7 @@
 }
 .attachment-note {
   text-align: left;
-  color: #aaa;
+  color: var(--color-muted);
   font-size: 12px;
   margin-top: 10px;
 }

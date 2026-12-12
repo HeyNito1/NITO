@@ -9,7 +9,7 @@
 }
 .destination-page > p:not(.eyebrow) {
   max-width: 520px;
-  color: #aaa;
+  color: var(--color-muted);
   margin: 24px 0 32px;
   line-height: 1.6;
 }

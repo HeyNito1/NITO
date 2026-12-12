@@ -1168,7 +1168,7 @@
   visibility: hidden;
 }
 
-/* Only invert monochrome sidebar assets—not photos or news images */
+/* Only invert monochrome sidebar assetsâ€”not photos or news images */
 .nito-personalized .chat-brand img,
 .nito-personalized .chat-sidebar-icon img,
 .nito-personalized .chat-new-label {
@@ -1300,7 +1300,7 @@
   scrollbar-color: var(--nito-muted) transparent;
 }
 
-/* Arctic appearance — white design reference */
+/* Arctic appearance â€” white design reference */
 .nito-personalized[data-theme="arctic"] {
   color-scheme: light;
 
@@ -1321,4 +1321,73 @@
   --nito-selected: #e6efff;
 
   --mode-card-filter: invert(1);
+}
+
+/* Arctic/light appearance for chat workspace components. */
+.nito-personalized[data-theme="arctic"] {
+  --chat-surface: #ffffff;
+  --chat-raised: #f5f6f8;
+  --chat-border: #dfe3e9;
+  --chat-strong: #17191d;
+  --chat-subtle: #68707c;
+  --chat-selected: #e8f0ff;
+}
+.nito-personalized[data-theme="arctic"] .chat-sidebar,
+.nito-personalized[data-theme="arctic"] .chat-main,
+.nito-personalized[data-theme="arctic"] .settings-main {
+  background: var(--nito-canvas);
+  color: var(--nito-text);
+}
+.nito-personalized[data-theme="arctic"] .chat-sidebar {
+  border-color: var(--sidebar-border);
+}
+.nito-personalized[data-theme="arctic"] .chat-tab,
+.nito-personalized[data-theme="arctic"] .chat-tab-item,
+.nito-personalized[data-theme="arctic"] .chat-compose-form,
+.nito-personalized[data-theme="arctic"] .chat-user-message,
+.nito-personalized[data-theme="arctic"] .chat-history-row,
+.nito-personalized[data-theme="arctic"] .chat-search input,
+.nito-personalized[data-theme="arctic"] .chat-sidebar input {
+  background: var(--nito-panel);
+  color: var(--nito-text);
+  border-color: var(--nito-line);
+}
+.nito-personalized[data-theme="arctic"] .chat-tab-item.is-active,
+.nito-personalized[data-theme="arctic"] .chat-mode:hover,
+.nito-personalized[data-theme="arctic"] .chat-mode.is-selected,
+.nito-personalized[data-theme="arctic"] .settings-nav-item.is-active {
+  background: var(--nito-selected);
+  border-color: var(--nito-line);
+}
+.nito-personalized[data-theme="arctic"] .chat-tab-close:hover,
+.nito-personalized[data-theme="arctic"] .settings-nav-item:hover,
+.nito-personalized[data-theme="arctic"] .chat-history-row:hover {
+  background: #eef1f5;
+  color: var(--nito-text);
+}
+.nito-personalized[data-theme="arctic"] .chat-mode {
+  border-color: var(--nito-line);
+}
+.nito-personalized[data-theme="arctic"] .chat-mode svg,
+.nito-personalized[data-theme="arctic"] .chat-sidebar img {
+  filter: var(--sidebar-icon-filter, none);
+}
+.nito-personalized[data-theme="arctic"] .chat-tab-close,
+.nito-personalized[data-theme="arctic"] .chat-history-empty,
+.nito-personalized[data-theme="arctic"] .chat-history-row small,
+.nito-personalized[data-theme="arctic"] .chat-profile-label p:last-child {
+  color: var(--nito-muted);
+}
+.nito-personalized[data-theme="arctic"] .chat-profile-avatar {
+  background: #e7e9ed;
+}
+.nito-personalized[data-theme="arctic"] .chat-message-scroll {
+  scrollbar-color: #c5cad3 transparent;
+}
+.nito-personalized[data-theme="arctic"] .chat-drawer-backdrop,
+.nito-personalized[data-theme="arctic"] .settings-backdrop {
+  background: #17203355;
+}
+.nito-personalized[data-theme="arctic"] .settings-theme-preview {
+  border-color: var(--nito-line);
 }
