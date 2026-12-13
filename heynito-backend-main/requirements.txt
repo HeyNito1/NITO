@@ -17,4 +17,4 @@ langchain-text-splitters
 groq
 stripe
 razorpay
-
+parallel-web

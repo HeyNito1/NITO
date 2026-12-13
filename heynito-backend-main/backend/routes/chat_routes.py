@@ -26,6 +26,7 @@ from time import time
 
 from backend.agent import run_agent
 from backend.guardrails import check_prompt_safety
+from backend.web_search import smart_web_chat
 
 request_tracker = defaultdict(list)
 RATE_LIMIT = 10
@@ -156,8 +157,7 @@ def chat(request: ChatRequest, user_id: str = Depends(get_current_user)):
 
     # ---------------- PHASE 2: AI INVOCATION (ZERO DB LOCK) ----------------
     try:
-        selected_model = get_model_for_query(request.message)
-        result = get_model_response_with_usage(history, selected_model)
+        result = smart_web_chat(request.message, chat_history=history[:-1])
 
         reply = result["reply"]
         input_tokens = result["input_tokens"]

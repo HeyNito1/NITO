@@ -2,6 +2,7 @@ from langchain_core.tools import tool
 from langchain_classic.agents import create_openai_tools_agent, AgentExecutor
 from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.messages import HumanMessage, AIMessage
+from backend.web_search import parallel_web_search
 
 from backend.rag import ask_from_documents
 from backend.llm import get_base_chat_model
@@ -72,7 +73,7 @@ def create_user_agent_executor(user_id: str, model_name: str = "llama"):
                     .scalar() or 0
                 )
                 total_cost = (
-                    session.query(func.sum(UsageLog.cost))
+                    session.query(func.sum(UsageLog.estimated_cost))
                     .filter(UsageLog.user_id == user_id)
                     .scalar() or 0.0
                 )
@@ -93,7 +94,7 @@ def create_user_agent_executor(user_id: str, model_name: str = "llama"):
             return f"Could not fetch account analytics: {str(e)}"
 
     # Available tools list
-    tools = [search_user_pdf, translate_to_indian_language, calculate_expression,check_user_account_analytics]
+    tools = [search_user_pdf, translate_to_indian_language, calculate_expression,check_user_account_analytics,parallel_web_search,]
 
     # Agent Prompt Instructions 
     #Giving the AI Its Instructions (The Prompt) -- sets up the AI's brain and memory 
@@ -101,7 +102,7 @@ def create_user_agent_executor(user_id: str, model_name: str = "llama"):
         (
             "system",
             "You are HEYNITO AI, an intelligent agent. "
-            "You have access to tools: document search, language translation, math calculation, and account analytics. "
+            "You have access to tools: document search, language translation, math calculation, account analytics, and live web search. "
             "Only call tools when genuinely necessary. Otherwise, reply directly."
         ),
         MessagesPlaceholder(variable_name="chat_history"),

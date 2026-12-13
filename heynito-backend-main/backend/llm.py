@@ -95,13 +95,21 @@ def get_base_chat_model(model_name: str) -> BaseChatModel:
     # 3. LLAMA (High Reliability & General Reasoning)
     elif model_name == "llama":
         api_key = _resolve_api_key("llama", LLAMA_API_KEY)
-        # Agar user ke paas Groq key hai toh direct Groq par bhi ja sakta hai
-        base_url = "https://openrouter.ai/api/v1"
+        # Route directly to Groq if using a Groq API key, otherwise OpenRouter
+        if api_key.startswith("gsk_"):
+            return ChatOpenAI(
+                model="openai/gpt-oss-120b",
+                api_key=api_key,
+                base_url="https://api.groq.com/openai/v1",
+                temperature=0.7,
+                timeout=30.0,
+                max_retries=2,
+            )
         return ChatOpenAI(
             model="meta-llama/llama-3.3-70b-instruct",
             api_key=api_key,
-            base_url=base_url,
-            temperature=0.7, 
+            base_url="https://openrouter.ai/api/v1",
+            temperature=0.7,
             timeout=30.0,
             max_retries=2,
         )
@@ -109,6 +117,15 @@ def get_base_chat_model(model_name: str) -> BaseChatModel:
     # 4. XIAOMI MIMO (MiMo-V2.6-Flash: Fast responses & Quick tasks)
     elif model_name in ["mimo", "xiaomi", "mimo-flash"]:
         api_key = _resolve_api_key("mimo", MIMO_API_KEY)
+        if api_key.startswith("gsk_"):
+            return ChatOpenAI(
+                model="openai/gpt-oss-20b",
+                api_key=api_key,
+                base_url="https://api.groq.com/openai/v1",
+                temperature=0.7,
+                timeout=30.0,
+                max_retries=2,
+            )
         return ChatOpenAI(
             model="xiaomi/mimo-v2.6-flash",
             api_key=api_key,
