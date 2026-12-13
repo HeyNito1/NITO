@@ -2,7 +2,7 @@ from pydantic import BaseModel, Field , field_validator  # Request body validate
 from uuid import uuid4
 from typing import Optional , Literal
 from sqlalchemy import select
-from fastapi import APIRouter, HTTPException, Depends
+from fastapi import APIRouter, HTTPException, Depends, Request
 from backend.auth import get_current_user # logged in user ki userID fetch
 
 from backend.llm import get_model_response 
