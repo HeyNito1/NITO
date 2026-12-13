@@ -110,7 +110,7 @@ export const navigation = [
           {
             id: "0",
             label: "NITO API",
-            href: "/discover/nito-api",
+            href: "/api",
           },
           {
             id: "1",

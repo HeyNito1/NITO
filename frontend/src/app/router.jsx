@@ -8,6 +8,7 @@ import ChatPage from "@/pages/chat/ChatPage";
 import SignupPage from "@/pages/auth/SignupPage";
 import VerificationPage from "@/pages/auth/VerificationPage";
 import { isChatHost } from "@/services/chatDestination";
+import ApiPage from "@/pages/api/ApiPage";
 
 import ResearchOverviewPage from "@/pages/research/ResearchOverviewPage";
 import ResearchIndexPage from "@/pages/research/ResearchIndexPage";
@@ -52,6 +53,10 @@ export const router = createBrowserRouter([
         element: <ObservatoryPage />,
       },
       ...(!isChatHost ? [{ path: "/", element: <HomePage /> }] : []),
+      {
+        path: "/api",
+        element: <ApiPage />,
+      },
       { path: "/discover/:slug", element: <DiscoverPage /> },
       { path: "*", element: <NotFoundPage /> },
     ],
