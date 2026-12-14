@@ -9,7 +9,7 @@ import ApiFAQs from "./sections/ApiFAQs";
 
 export default function ApiPage() {
   return (
-    <main className="relative isolate bg-black text-white">
+    <main className="relative isolate bg-[var(--color-canvas)] text-[var(--color-text)]">
       {/* Sticky hero */}
       <div
         className="relative z-0"
@@ -23,7 +23,7 @@ export default function ApiPage() {
       </div>
 
       {/* Sections scroll over the hero */}
-      <div className="relative z-10 bg-[#141414]">
+      <div className="relative z-10 bg-[var(--color-surface)]">
         <ApiIntro />
         <ApiCapabilities />
         <ApiPoweredBy />

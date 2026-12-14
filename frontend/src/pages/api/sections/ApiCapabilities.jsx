@@ -25,7 +25,7 @@ const description =
 export default function ApiCapabilities() {
   return (
     <section
-      className="bg-black text-white"
+      className="bg-[var(--color-canvas)] text-[var(--color-text)]"
       style={{ padding: "clamp(56px, 5.2vw, 100px) 0" }}
     >
       <div className="mx-auto w-[calc(100%-48px)]" style={{ maxWidth: 1076 }}>
@@ -40,6 +40,7 @@ export default function ApiCapabilities() {
               fontWeight: 400,
               lineHeight: 1.2,
               letterSpacing: "-1.5px",
+              color: "var(--color-text)",
             }}
           >
             Capabilities
@@ -47,7 +48,7 @@ export default function ApiCapabilities() {
 
           <a
             href="#api-powered"
-            className="rounded-full border border-white/50 px-5 py-2 text-[11px] transition hover:border-[#0877ff]"
+            className="rounded-full border border-[var(--color-line)] px-5 py-2 text-[11px] transition hover:border-[#0877ff]"
           >
             View all ↗
           </a>
@@ -69,7 +70,7 @@ export default function ApiCapabilities() {
                 style={{
                   aspectRatio: "1.05 / 1",
                   borderRadius: 9,
-                  border: "1px solid #888",
+                  border: "1px solid var(--color-line)",
                 }}
               >
                 <img
@@ -86,6 +87,7 @@ export default function ApiCapabilities() {
                   fontWeight: 400,
                   fontSize: 22,
                   lineHeight: 1.2,
+                  color: "var(--color-text)",
                 }}
               >
                 {title}
@@ -96,7 +98,7 @@ export default function ApiCapabilities() {
                   margin: "0 3px",
                   fontSize: 14,
                   lineHeight: 1.4,
-                  color: "#999",
+                  color: "var(--color-text-secondary)",
                 }}
               >
                 {description}
