@@ -14,6 +14,7 @@ import ResearchOverviewPage from "@/pages/research/ResearchOverviewPage";
 import ResearchIndexPage from "@/pages/research/ResearchIndexPage";
 import ResearchProgramsPage from "@/pages/research/ResearchProgramsPage";
 import ObservatoryPage from "@/pages/research/ObservatoryPage";
+import SupportUsPage from "../pages/support/SupportUsPage";
 
 export const router = createBrowserRouter([
   { path: "/signup", element: <SignupPage /> },
@@ -51,6 +52,10 @@ export const router = createBrowserRouter([
       {
         path: "/discover/nito-research-program",
         element: <ResearchProgramsPage />,
+      },
+      {
+        path: "/discover/support-nito",
+        element: <SupportUsPage />,
       },
       {
         path: "/discover/observatory",
